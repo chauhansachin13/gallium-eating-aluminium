@@ -4,11 +4,24 @@ import PhotoUploader from '../components/PhotoUploader.jsx';
 import { api } from '../services/api.js';
 import { useToast } from '../hooks/useToast.jsx';
 
-const CATEGORIES = ['Electrical', 'Plumbing', 'Cleaning', 'Furniture', 'Internet/WiFi', 'AC/Fan', 'Water Supply', 'Pest Control', 'Security', 'Other'];
+const CATEGORIES = [
+  { label: '🛗 Lift Issue',       value: 'Lift' },
+  { label: '⚡ Electrical',       value: 'Electrical' },
+  { label: '🪠 Plumbing',         value: 'Plumbing' },
+  { label: '🧹 Cleaning',         value: 'Cleaning' },
+  { label: '🪑 Furniture',        value: 'Furniture' },
+  { label: '📶 Internet / WiFi',  value: 'Internet/WiFi' },
+  { label: '❄️ AC / Fan',         value: 'AC/Fan' },
+  { label: '💧 Water Supply',     value: 'Water Supply' },
+  { label: '🐛 Pest Control',     value: 'Pest Control' },
+  { label: '🔒 Security',         value: 'Security' },
+  { label: '🔧 Other',            value: 'Other' },
+];
+const LIFT_NUMBERS = [1, 2, 3, 4, 5, 6];
 const FLOORS = Array.from({ length: 10 }, (_, i) => i);
 const PRIORITIES = ['Low', 'Medium', 'High', 'Critical'];
 
-const init = { student_name:'', room_number:'', block:'A', floor:'0', category:'', priority:'Medium', title:'', description:'' };
+const init = { student_name:'', room_number:'', block:'A', floor:'0', category:'', lift_number:'', priority:'Medium', title:'', description:'' };
 
 export default function SubmitComplaint() {
   const [form, setForm] = useState(init);
@@ -25,6 +38,7 @@ export default function SubmitComplaint() {
     if (!form.student_name.trim()) e.student_name = 'Name is required';
     if (!form.room_number.trim()) e.room_number = 'Room number is required';
     if (!form.category) e.category = 'Please select a category';
+    if (form.category === 'Lift' && !form.lift_number) e.lift_number = 'Please select a lift number (1–6)';
     if (!form.title.trim()) e.title = 'Title is required';
     if (form.title.trim().length < 5) e.title = 'Title must be at least 5 characters';
     if (!form.description.trim()) e.description = 'Description is required';
@@ -120,9 +134,9 @@ export default function SubmitComplaint() {
               <div className="form-grid">
                 <div className="form-group">
                   <label className="form-label">Category *</label>
-                  <select className="form-select" value={form.category} onChange={e => set('category', e.target.value)}>
+                  <select className="form-select" value={form.category} onChange={e => { set('category', e.target.value); if (e.target.value !== 'Lift') set('lift_number', ''); }}>
                     <option value="">Select category...</option>
-                    {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                    {CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
                   </select>
                   {errors.category && <span className="form-error">{errors.category}</span>}
                 </div>
@@ -145,6 +159,28 @@ export default function SubmitComplaint() {
                   </div>
                 </div>
               </div>
+              {/* Lift number — only when Lift category selected */}
+              {form.category === 'Lift' && (
+                <div className="form-group">
+                  <label className="form-label">🛗 Lift Number *</label>
+                  <div style={{ display:'flex', gap:'0.5rem', flexWrap:'wrap' }}>
+                    {LIFT_NUMBERS.map(n => (
+                      <button key={n} type="button" onClick={() => set('lift_number', String(n))}
+                        style={{
+                          padding:'0.55rem 1rem', borderRadius:'var(--radius-md)', border:'1px solid', cursor:'pointer',
+                          fontWeight:700, fontSize:'0.88rem', transition:'all 0.2s', minWidth:52,
+                          borderColor: form.lift_number === String(n) ? 'var(--accent)' : 'var(--border)',
+                          background: form.lift_number === String(n) ? 'rgba(124,58,237,0.18)' : 'var(--bg-card)',
+                          color: form.lift_number === String(n) ? 'var(--text-primary)' : 'var(--text-muted)',
+                          boxShadow: form.lift_number === String(n) ? '0 0 0 2px rgba(124,58,237,0.3)' : 'none'
+                        }}>
+                        #{n}
+                      </button>
+                    ))}
+                  </div>
+                  {errors.lift_number && <span className="form-error">{errors.lift_number}</span>}
+                </div>
+              )}
               <div className="form-group">
                 <label className="form-label">Title *</label>
                 <input className="form-input" placeholder="Brief summary of the issue..." value={form.title} onChange={e => set('title', e.target.value)} />
