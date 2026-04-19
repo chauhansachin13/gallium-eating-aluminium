@@ -1,16 +1,91 @@
-# React + Vite
+# 🏨 Gallium Eating Aluminium
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+> **Hostel Complaint Management System** — Block A & B · Floors 0–9
 
-Currently, two official plugins are available:
+A modern, full-stack hostel complaint management system with real-time tracking, photo uploads, admin dashboard, and a beautiful dark glassmorphic UI.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## ✨ Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Feature | Description |
+|---------|-------------|
+| 📝 Submit Complaints | Block A/B, Floor 0–9, room number, category, priority |
+| 📷 Photo Upload | Up to 5 images per complaint (drag & drop) |
+| 📋 Track Complaints | Search by student name or room number |
+| ⚙️ Admin Dashboard | Stats, filters, status updates, delete |
+| 🔴 Priority Levels | Low / Medium / High / Critical |
+| 🕐 Status Timeline | Full history of status changes with admin notes |
+| 🌓 Dark Theme | Glassmorphic UI with smooth animations |
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## 🚀 Getting Started
+
+### Prerequisites
+- Node.js 18+ 
+- npm 9+
+
+### Install & Run
+
+```bash
+# Install all dependencies
+npm install
+cd server && npm install && cd ..
+cd client && npm install && cd ..
+
+# Start both servers (run from root)
+npm run dev
+```
+
+- **Frontend**: http://localhost:5173  
+- **Backend API**: http://localhost:3001
+
+---
+
+## 🏗️ Architecture (MVC / Layered)
+
+```
+gallium-eating-aluminium/
+├── server/                  ← Node.js + Express (Backend)
+│   ├── controllers/         ← Business logic (Controller)
+│   ├── models/              ← SQLite data access (Model)
+│   ├── routes/              ← API route definitions
+│   ├── middleware/          ← Multer upload handler
+│   └── index.js             ← Entry point
+│
+└── client/                  ← Vite + React (Frontend)
+    └── src/
+        ├── components/      ← Reusable UI components (View)
+        ├── pages/           ← Page-level views
+        ├── services/        ← API layer
+        └── hooks/           ← Custom React hooks
+```
+
+---
+
+## 📡 API Reference
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET`  | `/api/complaints` | List all (supports `?block=A&floor=2&status=Pending`) |
+| `POST` | `/api/complaints` | Submit complaint (multipart/form-data) |
+| `GET`  | `/api/complaints/:id` | Get single complaint with history |
+| `GET`  | `/api/complaints/student/:query` | Search by name/room |
+| `DELETE` | `/api/complaints/:id` | Delete complaint |
+| `GET`  | `/api/admin/stats` | Dashboard statistics |
+| `PATCH`| `/api/admin/complaints/:id/status` | Update status + admin note |
+
+---
+
+## 🛠️ Tech Stack
+
+- **Frontend**: Vite + React 18, React Router v6, Vanilla CSS
+- **Backend**: Node.js, Express 4
+- **Database**: SQLite (better-sqlite3)
+- **File Upload**: Multer
+- **Architecture**: MVC / Layered
+
+---
+
+*Built with ❤️ — v1.0.0*
