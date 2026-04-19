@@ -18,6 +18,18 @@ db.pragma('foreign_keys = ON');
 
 // ─── Schema ───────────────────────────────────────────────────────────────────
 db.exec(`
+  CREATE TABLE IF NOT EXISTS users (
+    id            TEXT PRIMARY KEY,
+    name          TEXT NOT NULL,
+    email         TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    role          TEXT NOT NULL DEFAULT 'student' CHECK(role IN ('student', 'admin')),
+    room_number   TEXT,
+    block         TEXT CHECK(block IN ('A','B') OR block IS NULL),
+    floor         INTEGER CHECK(floor BETWEEN 0 AND 9 OR floor IS NULL),
+    created_at    DATETIME DEFAULT CURRENT_TIMESTAMP
+  );
+
   CREATE TABLE IF NOT EXISTS complaints (
     id          TEXT PRIMARY KEY,
     student_name TEXT NOT NULL,
