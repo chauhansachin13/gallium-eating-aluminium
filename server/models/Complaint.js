@@ -21,14 +21,20 @@ export const ComplaintModel = {
 
     query += ' ORDER BY created_at DESC';
     const rows = db.prepare(query).all(...params);
-    return rows.map(r => ({ ...r, photos: JSON.parse(r.photos || '[]') }));
+    return rows.map(r => ({ ...r, photos: JSON.parse(r.photos || '[]'), is_anonymous: !!r.is_anonymous }));
   },
 
   // Find by ID
   findById(id) {
     const row = db.prepare('SELECT * FROM complaints WHERE id = ?').get(id);
     if (!row) return null;
-    return { ...row, photos: JSON.parse(row.photos || '[]') };
+    return {
+      ...row,
+      photos: JSON.parse(row.photos || '[]'),
+      is_anonymous: !!row.is_anonymous,
+      feedback_rating: row.feedback_rating ?? null,
+      feedback_comment: row.feedback_comment ?? null,
+    };
   },
 
   // Find by student name or room
@@ -37,20 +43,38 @@ export const ComplaintModel = {
     const rows = db.prepare(
       'SELECT * FROM complaints WHERE student_name LIKE ? OR room_number LIKE ? ORDER BY created_at DESC'
     ).all(s, s);
-    return rows.map(r => ({ ...r, photos: JSON.parse(r.photos || '[]') }));
+    return rows.map(r => ({ ...r, photos: JSON.parse(r.photos || '[]'), is_anonymous: !!r.is_anonymous, feedback_rating: r.feedback_rating ?? null }));
+  },
+
+  // Find all complaints belonging to a specific logged-in user
+  findByUserId(userId) {
+    const rows = db.prepare('SELECT * FROM complaints WHERE user_id = ? ORDER BY created_at DESC').all(userId);
+    return rows.map(r => ({ ...r, photos: JSON.parse(r.photos || '[]'), is_anonymous: !!r.is_anonymous, feedback_rating: r.feedback_rating ?? null }));
   },
 
   // Create new complaint
   create(data) {
     const stmt = db.prepare(`
-      INSERT INTO complaints (id, student_name, room_number, block, floor, category, priority, title, description, photos)
-      VALUES (@id, @student_name, @room_number, @block, @floor, @category, @priority, @title, @description, @photos)
+      INSERT INTO complaints (id, student_name, room_number, block, floor, category, priority, title, description, photos, is_anonymous, user_id)
+      VALUES (@id, @student_name, @room_number, @block, @floor, @category, @priority, @title, @description, @photos, @is_anonymous, @user_id)
     `);
     stmt.run({
       ...data,
-      photos: JSON.stringify(data.photos || [])
+      photos: JSON.stringify(data.photos || []),
+      is_anonymous: data.is_anonymous ? 1 : 0,
+      user_id: data.user_id || null,
     });
     return this.findById(data.id);
+  },
+
+  // Mask identity fields for anonymous complaints (call before sending to non-admins)
+  maskIfAnonymous(complaint) {
+    if (!complaint || !complaint.is_anonymous) return complaint;
+    return {
+      ...complaint,
+      student_name: 'Anonymous',
+      room_number: '—',
+    };
   },
 
   // Update status
@@ -109,6 +133,14 @@ export const ComplaintModel = {
   // Status history for a complaint
   getHistory(id) {
     return db.prepare('SELECT * FROM status_history WHERE complaint_id = ? ORDER BY changed_at ASC').all(id);
+  },
+
+  // Submit feedback/rating for a resolved complaint
+  submitFeedback(id, { rating, comment }) {
+    db.prepare(`
+      UPDATE complaints SET feedback_rating = ?, feedback_comment = ? WHERE id = ? AND status = 'Resolved'
+    `).run(rating, comment || null, id);
+    return this.findById(id);
   },
 
   delete(id) {

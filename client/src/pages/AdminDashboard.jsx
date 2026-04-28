@@ -3,6 +3,12 @@ import { api } from '../services/api.js';
 import ComplaintCard from '../components/ComplaintCard.jsx';
 import ComplaintDetailModal from '../components/ComplaintDetailModal.jsx';
 import { useToast } from '../hooks/useToast.jsx';
+import {
+  AnimatedCounter,
+  SkeletonStatGrid,
+  SkeletonCardList,
+  DonutChart,
+} from '../components/Animations.jsx';
 
 const STATUSES   = ['', 'Pending', 'In Progress', 'Resolved', 'Rejected'];
 const PRIORITIES = ['', 'Low', 'Medium', 'High', 'Critical'];
@@ -30,7 +36,7 @@ export default function AdminDashboard() {
   const loadComplaints = useCallback(async () => {
     setLoading(true);
     try {
-      const r = await api.getComplaints(Object.fromEntries(Object.entries(filters).filter(([,v]) => v)));
+      const r = await api.getComplaintsAdmin(Object.fromEntries(Object.entries(filters).filter(([,v]) => v)));
       setComplaints(r.data);
     } catch (e) { toast(e.message, 'error'); }
     finally { setLoading(false); }
@@ -42,7 +48,7 @@ export default function AdminDashboard() {
   const setFilter = (k, v) => setFilters(p => ({ ...p, [k]: v }));
 
   const openDetail = async (c) => {
-    try { const r = await api.getComplaint(c.id); setDetailData(r.data); }
+    try { const r = await api.getComplaintAdmin(c.id); setDetailData(r.data); }
     catch { setDetailData(c); }
     setSelected(c);
   };
@@ -68,8 +74,15 @@ export default function AdminDashboard() {
     { icon:'🅱️', label:'Block B',     value: stats.blockB,     color:'#4f46e5' },
   ] : [];
 
+  const donutSegments = stats ? [
+    { label: 'Pending',     value: stats.pending,    color: '#f59e0b' },
+    { label: 'In Progress', value: stats.inProgress, color: '#3b82f6' },
+    { label: 'Resolved',    value: stats.resolved,   color: '#10b981' },
+    { label: 'Rejected',    value: stats.rejected,   color: '#ef4444' },
+  ] : [];
+
   return (
-    <div className="page">
+    <div className="page page-enter">
       <div className="page-header">
         <h1>⚙️ Admin Dashboard</h1>
         <p>Manage and resolve hostel complaints across Block A & B.</p>
@@ -84,19 +97,28 @@ export default function AdminDashboard() {
       {/* ── Overview Tab ── */}
       {activeTab === 'overview' && (
         <>
-          {statsLoading ? <div className="loading-center"><div className="spinner" /></div> : (
+          {statsLoading ? <SkeletonStatGrid count={8} /> : (
             <>
+              {/* Animated stat cards */}
               <div className="stats-grid">
                 {statCards.map((s, i) => (
                   <div key={i} className="stat-card" style={{ animationDelay:`${i*0.06}s` }}>
                     <span className="stat-icon">{s.icon}</span>
-                    <span className="stat-value" style={{ background:`linear-gradient(135deg, ${s.color}, ${s.color}99)`, WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent', backgroundClip:'text' }}>{s.value}</span>
+                    <AnimatedCounter value={s.value} color={s.color} duration={800 + i * 80} />
                     <span className="stat-label">{s.label}</span>
                   </div>
                 ))}
               </div>
 
-              {/* By Category */}
+              {/* Donut chart */}
+              {stats?.total > 0 && (
+                <div className="card" style={{ marginBottom:'1rem', display:'flex', flexDirection:'column', gap:'1rem' }}>
+                  <div className="section-title">🍩 Status Breakdown</div>
+                  <DonutChart segments={donutSegments} total={stats.total} label="Complaints" />
+                </div>
+              )}
+
+              {/* By Category with animated bars */}
               {stats?.byCategory?.length > 0 && (
                 <div className="card" style={{ marginBottom:'1rem' }}>
                   <div className="section-title">🏷️ By Category</div>
@@ -110,7 +132,7 @@ export default function AdminDashboard() {
                             <span style={{ color:'var(--text-primary)', fontWeight:600 }}>{c.count}</span>
                           </div>
                           <div style={{ height:6, background:'var(--border)', borderRadius:99, overflow:'hidden' }}>
-                            <div style={{ height:'100%', width:`${pct}%`, background:'var(--grad)', borderRadius:99, transition:'width 0.8s ease' }} />
+                            <div className="progress-bar-animated" style={{ height:'100%', width:`${pct}%`, background:'var(--grad)', borderRadius:99 }} />
                           </div>
                         </div>
                       );
@@ -181,7 +203,7 @@ export default function AdminDashboard() {
           </div>
 
           {loading ? (
-            <div className="loading-center"><div className="spinner" /></div>
+            <SkeletonCardList count={5} />
           ) : complaints.length === 0 ? (
             <div className="empty-state">
               <div className="empty-state-icon">📭</div>

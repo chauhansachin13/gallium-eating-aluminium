@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useEffect, useState } from 'react';
+import { FloatingParticles } from '../components/Animations.jsx';
 
 // ── Lift Animation Component ──────────────────────────────────────────────────
 function LiftAnimation() {
@@ -157,87 +158,101 @@ export default function Home() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
+  // Set background image directly on body (overrides body { background: ... })
+  useEffect(() => {
+    const prev = document.body.style.background;
+    document.body.style.background =
+      `linear-gradient(135deg, rgba(5,5,18,0.80) 0%, rgba(10,5,28,0.70) 40%, rgba(5,5,18,0.86) 100%),
+       url(/login-bg.jpg) center/cover no-repeat fixed`;
+    return () => { document.body.style.background = prev; };
+  }, []);
+
   return (
     <div style={{
-      minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      padding: '2rem', position: 'relative', overflow: 'hidden'
+      minHeight: '100vh',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      padding: '2rem',
+      position: 'relative',
     }}>
-      {/* Background orbs */}
-      <div style={{ position:'fixed', top:'5%', left:'10%', width:500, height:500, borderRadius:'50%', background:'rgba(124,58,237,0.07)', filter:'blur(100px)', pointerEvents:'none' }} />
-      <div style={{ position:'fixed', bottom:'5%', right:'10%', width:400, height:400, borderRadius:'50%', background:'rgba(79,70,229,0.06)', filter:'blur(100px)', pointerEvents:'none' }} />
+      <FloatingParticles count={20} />
 
-      <div style={{ width:'100%', maxWidth:1000, display:'flex', alignItems:'center', gap:'5rem', flexWrap:'wrap', justifyContent:'center' }}>
+
+      <div style={{ width: '100%', maxWidth: 1000, display: 'flex', alignItems: 'center', gap: '5rem', flexWrap: 'wrap', justifyContent: 'center' }}>
 
         {/* ── Left: App Identity + Login Cards ── */}
-        <div style={{ flex:1, minWidth:300, maxWidth:460, animation:'fadeInUp 0.5s ease' }}>
+        <div style={{ flex: 1, minWidth: 300, maxWidth: 460, animation: 'fadeInUp 0.5s ease' }}>
           {/* App name */}
-          <div style={{ marginBottom:'2.5rem' }}>
-            <div style={{ display:'flex', alignItems:'center', gap:'0.75rem', marginBottom:'0.75rem' }}>
-              <span style={{ fontSize:'2.8rem' }}>🏨</span>
+          <div style={{ marginBottom: '2.5rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
+              <span style={{ fontSize: '2.8rem' }}>🏨</span>
               <div>
                 <div style={{
-                  fontFamily:'var(--font-heading)', fontWeight:800, fontSize:'clamp(1.3rem,3vw,1.8rem)',
-                  background:'linear-gradient(135deg, #f0eeff, #7c3aed)',
-                  WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent', backgroundClip:'text',
-                  lineHeight:1.2
+                  fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 'clamp(1.3rem,3vw,1.8rem)',
+                  background: 'linear-gradient(135deg, #f0eeff, #7c3aed)',
+                  WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
+                  lineHeight: 1.2
                 }}>
                   Gallium Eating<br />Aluminium
                 </div>
               </div>
             </div>
-            <p style={{ color:'var(--text-muted)', fontSize:'0.9rem', lineHeight:1.6, maxWidth:360 }}>
-              Hostel Complaint Management System for <strong style={{ color:'var(--text-secondary)' }}>Block A & B</strong> — raise, track, and resolve issues across all 10 floors.
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', lineHeight: 1.6, maxWidth: 360 }}>
+              Hostel Complaint Management System for <strong style={{ color: 'var(--text-secondary)' }}>Block A & B</strong> — raise, track, and resolve issues across all 10 floors.
             </p>
           </div>
 
           {/* Role Cards */}
           {!user ? (
             <>
-              <p style={{ fontSize:'0.78rem', color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.08em', fontWeight:600, marginBottom:'0.9rem' }}>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, marginBottom: '0.9rem' }}>
                 Continue as
               </p>
-              <div style={{ display:'flex', flexDirection:'column', gap:'0.85rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
 
                 {/* Student */}
                 <div onClick={() => navigate('/login?role=student')}
                   className="card"
-                  style={{ cursor:'pointer', display:'flex', alignItems:'center', gap:'1.2rem', padding:'1.25rem 1.5rem',
-                    border:'1px solid rgba(124,58,237,0.35)', transition:'all 0.25s' }}
-                  onMouseEnter={e => { e.currentTarget.style.borderColor='rgba(124,58,237,0.7)'; e.currentTarget.style.background='rgba(124,58,237,0.1)'; e.currentTarget.style.transform='translateY(-2px)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.borderColor='rgba(124,58,237,0.35)'; e.currentTarget.style.background='var(--bg-card)'; e.currentTarget.style.transform='none'; }}>
-                  <div style={{ width:48, height:48, borderRadius:'var(--radius-md)', background:'rgba(124,58,237,0.15)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'1.6rem', flexShrink:0 }}>🎓</div>
-                  <div style={{ flex:1 }}>
-                    <div style={{ fontFamily:'var(--font-heading)', fontWeight:700, fontSize:'1rem', marginBottom:'0.2rem' }}>Student</div>
-                    <div style={{ fontSize:'0.82rem', color:'var(--text-muted)' }}>Submit & track your complaints</div>
+                  style={{
+                    cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '1.2rem', padding: '1.25rem 1.5rem',
+                    border: '1px solid rgba(124,58,237,0.35)', transition: 'all 0.25s'
+                  }}
+                  onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(124,58,237,0.7)'; e.currentTarget.style.background = 'rgba(124,58,237,0.1)'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
+                  onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(124,58,237,0.35)'; e.currentTarget.style.background = 'var(--bg-card)'; e.currentTarget.style.transform = 'none'; }}>
+                  <div style={{ width: 48, height: 48, borderRadius: 'var(--radius-md)', background: 'rgba(124,58,237,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.6rem', flexShrink: 0 }}>🎓</div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '1rem', marginBottom: '0.2rem' }}>Student</div>
+                    <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Submit & track your complaints</div>
                   </div>
-                  <div style={{ color:'var(--accent)', fontSize:'1.1rem' }}>→</div>
+                  <div style={{ color: 'var(--accent)', fontSize: '1.1rem' }}>→</div>
                 </div>
 
                 {/* Admin */}
                 <div onClick={() => navigate('/login?role=admin')}
                   className="card"
-                  style={{ cursor:'pointer', display:'flex', alignItems:'center', gap:'1.2rem', padding:'1.25rem 1.5rem',
-                    border:'1px solid rgba(79,70,229,0.3)', transition:'all 0.25s' }}
-                  onMouseEnter={e => { e.currentTarget.style.borderColor='rgba(79,70,229,0.6)'; e.currentTarget.style.background='rgba(79,70,229,0.08)'; e.currentTarget.style.transform='translateY(-2px)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.borderColor='rgba(79,70,229,0.3)'; e.currentTarget.style.background='var(--bg-card)'; e.currentTarget.style.transform='none'; }}>
-                  <div style={{ width:48, height:48, borderRadius:'var(--radius-md)', background:'rgba(79,70,229,0.15)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'1.6rem', flexShrink:0 }}>🛡️</div>
-                  <div style={{ flex:1 }}>
-                    <div style={{ fontFamily:'var(--font-heading)', fontWeight:700, fontSize:'1rem', marginBottom:'0.2rem' }}>Admin / Warden</div>
-                    <div style={{ fontSize:'0.82rem', color:'var(--text-muted)' }}>Manage and resolve all complaints</div>
+                  style={{
+                    cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '1.2rem', padding: '1.25rem 1.5rem',
+                    border: '1px solid rgba(79,70,229,0.3)', transition: 'all 0.25s'
+                  }}
+                  onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(79,70,229,0.6)'; e.currentTarget.style.background = 'rgba(79,70,229,0.08)'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
+                  onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(79,70,229,0.3)'; e.currentTarget.style.background = 'var(--bg-card)'; e.currentTarget.style.transform = 'none'; }}>
+                  <div style={{ width: 48, height: 48, borderRadius: 'var(--radius-md)', background: 'rgba(79,70,229,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.6rem', flexShrink: 0 }}>🛡️</div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '1rem', marginBottom: '0.2rem' }}>Admin / Warden</div>
+                    <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Manage and resolve all complaints</div>
                   </div>
-                  <div style={{ color:'#818cf8', fontSize:'1.1rem' }}>→</div>
+                  <div style={{ color: '#818cf8', fontSize: '1.1rem' }}>→</div>
                 </div>
 
               </div>
 
-              <p style={{ marginTop:'1.25rem', fontSize:'0.8rem', color:'var(--text-muted)', textAlign:'center' }}>
+              <p style={{ marginTop: '1.25rem', fontSize: '0.8rem', color: 'var(--text-muted)', textAlign: 'center' }}>
                 New here? Clicking a role above will let you register too.
               </p>
             </>
           ) : (
-            <div style={{ display:'flex', flexDirection:'column', gap:'0.85rem' }}>
-              <div style={{ fontSize:'0.85rem', color:'var(--text-secondary)' }}>
-                Welcome back, <strong style={{ color:'var(--text-primary)' }}>{user.name?.split(' ')[0]}</strong>! 👋
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                Welcome back, <strong style={{ color: 'var(--text-primary)' }}>{user.name?.split(' ')[0]}</strong>! 👋
               </div>
               <button className="btn btn-primary btn-lg" onClick={() => navigate(user.role === 'admin' ? '/admin' : '/submit')}>
                 {user.role === 'admin' ? '⚙️ Go to Dashboard' : '📝 Submit Complaint'}
@@ -246,29 +261,29 @@ export default function Home() {
           )}
 
           {/* Block & Lift info strip */}
-          <div style={{ display:'flex', gap:'0.6rem', marginTop:'2rem', flexWrap:'wrap' }}>
+          <div style={{ display: 'flex', gap: '0.6rem', marginTop: '2rem', flexWrap: 'wrap' }}>
             {[
-              { icon:'🏢', label:'Block A', sub:'Floors 0–9' },
-              { icon:'🏢', label:'Block B', sub:'Floors 0–9' },
-              { icon:'🛗', label:'6 Lifts',  sub:'No. 1–6' },
+              { icon: '🏢', label: 'Block A', sub: 'Floors 0–9' },
+              { icon: '🏢', label: 'Block B', sub: 'Floors 0–9' },
+              { icon: '🛗', label: '6 Lifts', sub: 'No. 1–6' },
             ].map(item => (
               <div key={item.label} style={{
-                flex:1, minWidth:90, background:'rgba(255,255,255,0.03)', border:'1px solid var(--border)',
-                borderRadius:'var(--radius-md)', padding:'0.6rem 0.75rem', textAlign:'center'
+                flex: 1, minWidth: 90, background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)',
+                borderRadius: 'var(--radius-md)', padding: '0.6rem 0.75rem', textAlign: 'center'
               }}>
-                <div style={{ fontSize:'1.1rem' }}>{item.icon}</div>
-                <div style={{ fontSize:'0.78rem', fontWeight:700, color:'var(--text-secondary)', marginTop:'0.2rem' }}>{item.label}</div>
-                <div style={{ fontSize:'0.68rem', color:'var(--text-muted)' }}>{item.sub}</div>
+                <div style={{ fontSize: '1.1rem' }}>{item.icon}</div>
+                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-secondary)', marginTop: '0.2rem' }}>{item.label}</div>
+                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{item.sub}</div>
               </div>
             ))}
           </div>
         </div>
 
         {/* ── Right: Lift Animation ── */}
-        <div style={{ animation:'fadeInUp 0.6s ease', display:'flex', flexDirection:'column', alignItems:'center', gap:'1rem' }}>
+        <div style={{ animation: 'fadeInUp 0.6s ease', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
           <LiftAnimation />
-          <p style={{ fontSize:'0.72rem', color:'var(--text-muted)', textAlign:'center', maxWidth:160, lineHeight:1.5 }}>
-            Live lift simulation<br/>Report issues with lifts 1–6
+          <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textAlign: 'center', maxWidth: 160, lineHeight: 1.5 }}>
+            Live lift simulation<br />Report issues with lifts 1–6
           </p>
         </div>
 

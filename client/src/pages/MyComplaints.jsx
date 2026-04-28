@@ -1,32 +1,32 @@
 import { useState, useEffect, useCallback } from 'react';
 import { api } from '../services/api.js';
+import { useAuth } from '../hooks/useAuth.jsx';
 import ComplaintCard from '../components/ComplaintCard.jsx';
 import ComplaintDetailModal from '../components/ComplaintDetailModal.jsx';
 import { useToast } from '../hooks/useToast.jsx';
 
 export default function MyComplaints() {
-  const [query, setQuery]           = useState('');
-  const [searched, setSearched]     = useState(false);
+  const { user } = useAuth();
   const [complaints, setComplaints] = useState([]);
   const [loading, setLoading]       = useState(false);
   const [selected, setSelected]     = useState(null);
   const [detailData, setDetailData] = useState(null);
   const toast = useToast();
 
-  const search = async (e) => {
-    e?.preventDefault();
-    if (!query.trim()) { toast('Enter your name or room number', 'warning'); return; }
+  const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await api.findByStudent(query.trim());
+      const res = await api.getMyComplaints();
       setComplaints(res.data);
-      setSearched(true);
     } catch (err) {
       toast(err.message, 'error');
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  // Auto-load on mount
+  useEffect(() => { load(); }, [load]);
 
   const openDetail = async (c) => {
     try {
@@ -42,42 +42,19 @@ export default function MyComplaints() {
   const statusColors = { Pending:'#f59e0b', 'In Progress':'#3b82f6', Resolved:'#10b981', Rejected:'#ef4444' };
 
   return (
-    <div className="page">
+    <div className="page page-enter">
       <div className="page-header">
         <h1>📋 My Complaints</h1>
-        <p>Search by your name or room number to see all your complaints.</p>
+        <p>All complaints submitted by <strong>{user?.name}</strong> — Room {user?.room_number}, Block {user?.block}</p>
       </div>
 
-      {/* Search Bar */}
-      <form onSubmit={search} style={{ display:'flex', gap:'0.75rem', marginBottom:'2rem', maxWidth:560 }}>
-        <input
-          className="form-input"
-          placeholder="Enter your name or room number..."
-          value={query}
-          onChange={e => { setQuery(e.target.value); setSearched(false); }}
-          style={{ flex:1 }}
-        />
-        <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? '⏳' : '🔍 Search'}
-        </button>
-      </form>
-
-      {/* Results */}
+      {/* Loading */}
       {loading && <div className="loading-center"><div className="spinner" /></div>}
 
-      {!loading && searched && (
+      {/* Results */}
+      {!loading && (
         <>
-          <div style={{ marginBottom:'1rem', color:'var(--text-muted)', fontSize:'0.88rem' }}>
-            Found <strong style={{ color:'var(--text-primary)' }}>{complaints.length}</strong> complaint{complaints.length !== 1 ? 's' : ''} for "<em>{query}</em>"
-          </div>
-
-          {complaints.length === 0 ? (
-            <div className="empty-state">
-              <div className="empty-state-icon">🔍</div>
-              <h3>No complaints found</h3>
-              <p>No complaints match your search. Try a different name or room number.</p>
-            </div>
-          ) : (
+          {complaints.length > 0 && (
             <>
               {/* Status Summary */}
               <div style={{ display:'flex', gap:'0.75rem', flexWrap:'wrap', marginBottom:'1.5rem' }}>
@@ -98,22 +75,22 @@ export default function MyComplaints() {
               </div>
             </>
           )}
-        </>
-      )}
 
-      {!searched && !loading && (
-        <div className="empty-state">
-          <div className="empty-state-icon">🏠</div>
-          <h3>Search for your complaints</h3>
-          <p>Enter your name or room number above to view your complaint history.</p>
-        </div>
+          {complaints.length === 0 && (
+            <div className="empty-state">
+              <div className="empty-state-icon">📭</div>
+              <h3>No complaints yet</h3>
+              <p>You haven't submitted any complaints. Use the <strong>New Complaint</strong> button to get started.</p>
+            </div>
+          )}
+        </>
       )}
 
       {selected && detailData && (
         <ComplaintDetailModal
           complaint={detailData}
           onClose={() => { setSelected(null); setDetailData(null); }}
-          onStatusUpdated={search}
+          onStatusUpdated={load}
           isAdmin={false}
         />
       )}

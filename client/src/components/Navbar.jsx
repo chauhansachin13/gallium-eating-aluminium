@@ -13,6 +13,7 @@ export default function Navbar() {
       : [
           { to:'/submit',          label:'New Complaint',  icon:'📝' },
           { to:'/my-complaints',   label:'My Complaints',  icon:'📋' },
+          { to:'/profile',         label:'My Profile',     icon:'👤' },
         ]
     ),
   ] : [];

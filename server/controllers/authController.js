@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { v4 as uuidv4 } from 'uuid';
 import { UserModel } from '../models/User.js';
+import { ComplaintModel } from '../models/Complaint.js';
 import { signToken } from '../middleware/auth.js';
 
 // Secret code required to register as admin
@@ -80,4 +81,15 @@ export const getMe = (req, res) => {
   const user = UserModel.findById(req.user.id);
   if (!user) return res.status(404).json({ error: 'User not found' });
   res.json({ success: true, user });
+};
+
+// GET /api/auth/my-complaints — All complaints for the logged-in student
+export const getMyComplaints = (req, res) => {
+  try {
+    const complaints = ComplaintModel.findByUserId(req.user.id);
+    res.json({ success: true, data: complaints, total: complaints.length });
+  } catch (err) {
+    console.error('getMyComplaints error:', err);
+    res.status(500).json({ error: 'Failed to fetch your complaints' });
+  }
 };

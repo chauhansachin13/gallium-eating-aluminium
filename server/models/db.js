@@ -66,4 +66,18 @@ db.exec(`
     END;
 `);
 
+// ─── Migrations (safe, idempotent) ───────────────────────────────────────────
+try {
+  db.exec(`ALTER TABLE complaints ADD COLUMN is_anonymous INTEGER NOT NULL DEFAULT 0`);
+} catch (_) { /* column already exists — ignore */ }
+try {
+  db.exec(`ALTER TABLE complaints ADD COLUMN user_id TEXT REFERENCES users(id)`);
+} catch (_) { /* already exists */ }
+try {
+  db.exec(`ALTER TABLE complaints ADD COLUMN feedback_rating INTEGER CHECK(feedback_rating BETWEEN 1 AND 5 OR feedback_rating IS NULL)`);
+} catch (_) { /* already exists */ }
+try {
+  db.exec(`ALTER TABLE complaints ADD COLUMN feedback_comment TEXT`);
+} catch (_) { /* already exists */ }
+
 export default db;

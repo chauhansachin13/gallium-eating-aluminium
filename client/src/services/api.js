@@ -32,8 +32,18 @@ export const api = {
     return fetch(`${BASE}/complaints${q ? '?' + q : ''}`, { headers: authHeaders() }).then(handle);
   },
 
+  getComplaintsAdmin: (params = {}) => {
+    const q = new URLSearchParams(
+      Object.fromEntries(Object.entries({ ...params, isAdmin: 'true' }).filter(([, v]) => v !== '' && v !== undefined))
+    ).toString();
+    return fetch(`${BASE}/complaints${q ? '?' + q : ''}`, { headers: authHeaders() }).then(handle);
+  },
+
   getComplaint: (id) =>
     fetch(`${BASE}/complaints/${id}`, { headers: authHeaders() }).then(handle),
+
+  getComplaintAdmin: (id) =>
+    fetch(`${BASE}/complaints/${id}?isAdmin=true`, { headers: authHeaders() }).then(handle),
 
   findByStudent: (query) =>
     fetch(`${BASE}/complaints/student/${encodeURIComponent(query)}`, { headers: authHeaders() }).then(handle),
@@ -59,5 +69,17 @@ export const api = {
       method: 'PATCH',
       headers: authHeaders(),
       body: JSON.stringify({ status, admin_note }),
+    }).then(handle),
+
+  // ── Profile / My Complaints ────────────────────────────────────────────────
+  getMyComplaints: () =>
+    fetch(`${BASE}/auth/my-complaints`, { headers: authHeaders() }).then(handle),
+
+  // ── Feedback ───────────────────────────────────────────────────────────────
+  submitFeedback: (id, { rating, comment }) =>
+    fetch(`${BASE}/complaints/${id}/feedback`, {
+      method: 'PATCH',
+      headers: authHeaders(),
+      body: JSON.stringify({ rating, comment }),
     }).then(handle),
 };
